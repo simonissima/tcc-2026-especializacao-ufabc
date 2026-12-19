@@ -427,13 +427,14 @@ def likert_div(chaves, nome, legenda, rotulos=None, escala=("Discordo totalmente
     ax.legend(ncol=5, loc="lower center", bbox_to_anchor=(0.4, 1.0), frameon=False, fontsize=7.5, handlelength=1, columnspacing=1)
     salvar(fig, nome, legenda)
 
-def agrupado(grupo, tbl, chaves, nome, legenda):
+def agrupado(grupo, chaves, nome, legenda):
     gs = list(V[grupo].cat.categories)
     ns = [int((V[grupo] == g).sum()) for g in gs]
     fig, ax = plt.subplots(figsize=(7.2, 0.62 * len(chaves) + 1.2))
     y = np.arange(len(chaves))[::-1]; hb = 0.24
     for j, g in enumerate(gs):
-        vals = [tbl.loc[tbl["Código"] == k, f"{g} (n={ns[j]}) - % Concordância"].iloc[0] for k in chaves]
+        # percentual sem arredondamento prévio, para o rótulo ser arredondado uma única vez
+        vals = [(V.loc[V[grupo] == g, k].dropna() >= 4).mean() * 100 for k in chaves]
         ax.barh(y + (1 - j) * hb, vals, height=hb - 0.02, color=CAT[j], label=f"{g} (n={ns[j]})")
         for yi, v in zip(y, vals):
             ax.text(v + 1, yi + (1 - j) * hb, f"{v:.0f}%", va="center", fontsize=7, color=INK2)
@@ -497,10 +498,10 @@ likert_div([k for k in LIKERT if LIKERT[k][2] == "Cultura organizacional"], "G19
 
 # mesmo conjunto de afirmações nos dois gráficos, para permitir a comparação entre eles
 CHAVE_BIV = ["rotina", "velocidade", "qualidade", "controle", "compreensao", "depuracao", "dependencia", "lideranca"]
-agrupado("Grupo senioridade", BIV_SEN, CHAVE_BIV, "G20_concordancia_senioridade",
+agrupado("Grupo senioridade", CHAVE_BIV, "G20_concordancia_senioridade",
          "Percentual de concordância com as afirmações, por grupo de senioridade (n = 30)")
 n_porte = int(V["Grupo porte"].notna().sum())
-agrupado("Grupo porte", BIV_PORTE, CHAVE_BIV, "G21_concordancia_porte",
+agrupado("Grupo porte", CHAVE_BIV, "G21_concordancia_porte",
          f"Percentual de concordância com as afirmações, por porte da empresa (n = {n_porte})")
 empilhado100("Posicionamento da empresa", "Grupo porte", "G22_posicionamento_porte",
              f"Posicionamento da empresa quanto ao uso de IAG, por porte (n = {n_porte})", ["#1c5cab", "#86b6ef", "#d5d4cf"])

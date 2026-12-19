@@ -535,9 +535,11 @@ salvar(fig, "A1_matriz_spearman", f"Matriz completa de correlação de Spearman 
 sig = PARES[PARES["p ajustado (FDR)"] < 0.05].sort_values("ρ de Spearman")
 fig, ax = plt.subplots(figsize=(7.2, 0.55 * len(sig) + 0.9))
 y = np.arange(len(sig))
-ax.barh(y, sig["ρ de Spearman"], height=0.6, color=SEQ)
+# ρ sem arredondamento prévio, para o rótulo ser arredondado uma única vez
+rho_sig = [rho.loc[a, b] for a, b in zip(sig["kA"], sig["kB"])]
+ax.barh(y, rho_sig, height=0.6, color=SEQ)
 ax.set_yticks(y, [f"{CURTO[a]}  ×  {CURTO[b]}" for a, b in zip(sig["kA"], sig["kB"])])
-for yi, r_ in zip(y, sig["ρ de Spearman"]):
+for yi, r_ in zip(y, rho_sig):
     ax.text(r_ + 0.015, yi, f"ρ = {r_:.2f}".replace(".", ","), va="center", fontsize=8.5, color=INK)
 ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
 ax.set_xlim(0, 1); ax.set_xlabel("Força da relação (ρ de Spearman: 0 = nenhuma relação; 1 = relação perfeita)")
